@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SANSKRIT FLOW · Карточки практики</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #fffdf9;
+      --ink: #222622;
+      --muted: #616860;
+      --accent: #2f5d50;
+      --accent-soft: #e3ece8;
+      --warm: #c98a4b;
+      --ok: #2e7d5b;
+      --bad: #b84a39;
+      --border: #e4ddd0;
+      --shadow: 0 12px 30px rgba(34, 38, 34, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #fbf9f4 0%, var(--bg) 70%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 40px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .pill-btn:hover { background: var(--accent-soft); }
+
+    .modes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .stats strong { color: var(--ink); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: var(--shadow);
+      touch-action: pan-y;
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .term {
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0 0 6px;
+    }
+
+    .translit {
+      font-size: 0.92rem;
+      color: var(--warm);
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-btn {
+      text-align: left;
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #faf7f1;
+      color: var(--ink);
+      padding: 13px 14px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .option-btn.correct {
+      background: #e6f4ed;
+      border-color: var(--ok);
+      color: #174b35;
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      background: #fbeae7;
+      border-color: var(--bad);
+      color: #6f2318;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f5f1e8;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--ink);
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+
+    .next-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .primary-btn:hover { opacity: 0.94; }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .summary {
+      text-align: center;
+      padding: 8px 4px;
+    }
+
+    .summary h2 { margin: 8px 0; font-size: 1.4rem; }
+    .summary p { color: var(--muted); line-height: 1.5; margin-bottom: 18px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-title">SANSKRIT FLOW</div>
+        <div class="brand-sub">Йога · Слова и смыслы практики</div>
+      </div>
+      <button class="pill-btn" id="soundBtn" type="button">♪ Звук: вкл</button>
+    </div>
+
+    <div class="modes">
+      <button class="mode-btn active" id="modeFlow" type="button">Поток (спокойно)</button>
+      <button class="mode-btn" id="modeBlitz" type="button">Блиц 60 сек</button>
+    </div>
+
+    <div class="stats">
+      <div>Счёт: <strong id="score">0</strong></div>
+      <div>Серия: <strong id="streak">0</strong></div>
+      <div id="extraStat">Карточка: <strong id="progress">1 / 10</strong></div>
+    </div>
+
+    <div class="card" id="cardBox"></div>
+    <div class="hint" id="hintText">Нажми на ответ или свайпни карточку вбок для следующей</div>
+  </div>
+
+  <script>
+    const CARDS = [
+      {
+        tag: "Дыхание и внимание",
+        term: "Prāṇāyāma",
+        translit: "пранаяма",
+        options: [
+          "Осознанное управление дыханием и жизненной энергией",
+          "Последовательность приветствия солнцу",
+          "Положение сидя со скрещёнными ногами"
+        ],
+        answer: 0,
+        note: "Prāṇa — дыхание/жизненный импульс, āyāma — расширение, направление или удержание."
+      },
+      {
+        tag: "Асаны",
+        term: "Adho Mukha Śvānāsana",
+        translit: "адхо мукха шванасана",
+        options: [
+          "Поза дерева на одной ноге",
+          "Собака мордой вниз",
+          "Поза ребёнка с вытянутыми руками"
+        ],
+        answer: 1,
+        note: "Adho — вниз, mukha — морда/лицо, śvāna — собака, āsana — удобное устойчивое положение."
+      },
+      {
+        tag: "Философия и опора",
+        term: "Sthira Sukham Āsanam",
+        translit: "стхира сукхам асанам",
+        options: [
+          "Асана должна быть устойчивой и удобной",
+          "Практика требует ежедневного часа без пауз",
+          "Дыхание всегда должно быть глубоким и шумным"
+        ],
+        answer: 0,
+        note: "Классическая формула из Йога-сутр: сочетание устойчивости (sthira) и мягкости/комфорта (sukha)."
+      },
+      {
+        tag: "Внутренний фокус",
+        term: "Dhyāna",
+        translit: "дхьяна",
+        options: [
+          "Очищение носовых проходов",
+          "Ровное, непрерывное созерцание и медитация",
+          "Гибкостный прогиб назад"
+        ],
+        answer: 1,
+        note: "В дхьяне внимание течёт ровно, без рывков и постоянных отвлечений."
+      },
+      {
+        tag: "Асаны",
+        term: "Vṛkṣāsana",
+        translit: "врикшасана",
+        options: [
+          "Поза плуга",
+          "Поза дерева",
+          "Поза лодки"
+        ],
+        answer: 1,
+        note: "Vṛkṣa — дерево: опора в стопу, внутренняя ось и спокойное равновесие."
+      },
+      {
+        tag: "Принципы практики",
+        term: "Ahiṃsā",
+        translit: "ахимса",
+        options: [
+          "Ненасилие и бережность к себе и миру",
+          "Удержание дыхания на задержке",
+          "Внутренний счёт циклов"
+        ],
+        answer: 0,
+        note: "На коврике ахимса — это умение чувствовать свой предел и не ломать тело через боль."
+      },
+      {
+        tag: "Слоги и звук",
+        term: "Śānti",
+        translit: "шанти",
+        options: [
+          "Покой, умиротворение",
+          "Стремительное движение",
+          "Усилие и напряжение"
+        ],
+        answer: 0,
+        note: "Троекратное «Ом шанти» в завершении практики обращено к внутреннему и внешнему покою."
+      },
+      {
+        tag: "Асаны",
+        term: "Bālāsana",
+        translit: "баласана",
+        options: [
+          "Поза воина",
+          "Поза ребёнка",
+          "Поза горы"
+        ],
+        answer: 1,
+        note: "Bāla — дитя/ребёнок: мягкая поза отдыха и восстановления между нагрузками."
+      },
+      {
+        tag: "Отношение к плодам",
+        term: "Vairāgya",
+        translit: "вайрагья",
+        options: [
+          "Спокойная непривязанность к результату",
+          "Резкий переход от позы к позе",
+          "Счёт калорий и темпа"
+        ],
+        answer: 0,
+        note: "Помогает практиковать из интереса и присутствия, а не из гонки за идеальным видом."
+      },
+      {
+        tag: "Асаны",
+        term: "Tāḍāsana",
+        translit: "тадасана",
+        options: [
+          "Поза горы",
+          "Поза кобры",
+          "Скручивание сидя"
+        ],
+        answer: 0,
+        note: "Tāḍa — гора: база вертикального выравнивания и ощущения стоп на полу."
+      }
+    ];
+
+    let soundOn = true;
+    let mode = "flow";
+    let deck = [];
+    let index = 0;
+    let score = 0;
+    let streak = 0;
+    let answered = false;
+    let timerId = null;
+    let timeLeft = 60;
+    let touchStartX = null;
+
+    const cardBox = document.getElementById("cardBox");
+    const scoreEl = document.getElementById("score");
+    const streakEl = document.getElementById("streak");
+    const extraStatEl = document.getElementById("extraStat");
+    const soundBtn = document.getElementById("soundBtn");
+    const modeFlowBtn = document.getElementById("modeFlow");
+    const modeBlitzBtn = document.getElementById("modeBlitz");
+    const hintText = document.getElementById("hintText");
+
+    let audioCtx = null;
+    function playChime(freq = 528, duration = 0.25) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function clearTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function updateStats() {
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+      if (mode === "blitz") {
+        extraStatEl.innerHTML = `Время: <strong id="timer">${timeLeft}с</strong>`;
+      } else {
+        const total = deck.length || CARDS.length;
+        const current = Math.min(index + 1, total);
+        extraStatEl.innerHTML = `Карточка: <strong id="progress">${current} / ${total}</strong>`;
+      }
+    }
+
+    function startGame(selectedMode = mode) {
+      clearTimer();
+      mode = selectedMode;
+      score = 0;
+      streak = 0;
+      index = 0;
+      answered = false;
+      deck = shuffle(CARDS);
+
+      modeFlowBtn.classList.toggle("active", mode === "flow");
+      modeBlitzBtn.classList.toggle("active", mode === "blitz");
+
+      if (mode === "blitz") {
+        timeLeft = 60;
+        hintText.textContent = "Блиц: отвечай в темпе, пока не выйдет минута";
+        updateStats();
+        timerId = setInterval(() => {
+          timeLeft -= 1;
+          updateStats();
+          if (timeLeft <= 0) {
+            clearTimer();
+            showSummary();
+          }
+        }, 1000);
+      } else {
+        hintText.textContent = "Нажми на ответ или свайпни карточку вбок для следующей";
+        updateStats();
+      }
+
+      renderCard();
+    }
+
+    function renderCard() {
+      if (mode === "flow" && index >= deck.length) {
+        showSummary();
+        return;
+      }
+      if (mode === "blitz" && index >= deck.length) {
+        deck = shuffle(CARDS);
+        index = 0;
+      }
+
+      answered = false;
+      updateStats();
+      const card = deck[index];
+
+      cardBox.innerHTML = `
+        <div class="tag">${card.tag}</div>
+        <h1 class="term">${card.term}</h1>
+        <div class="translit">${card.translit}</div>
+        <div class="options">
+          ${card.options.map((opt, i) => `
+            <button class="option-btn" type="button" data-idx="${i}">${opt}</button>
+          `).join("")}
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <div class="next-row" id="nextRow" style="display:none;">
+          <button class="primary-btn" id="nextBtn" type="button">Дальше →</button>
+        </div>
+      `;
+
+      cardBox.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.addEventListener("click", () => handleAnswer(Number(btn.dataset.idx)));
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        index += 1;
+        renderCard();
+      });
+    }
+
+    function handleAnswer(chosenIdx) {
+      if (answered) return;
+      answered = true;
+
+      const card = deck[index];
+      const buttons = cardBox.querySelectorAll(".option-btn");
+      const feedback = document.getElementById("feedback");
+      const nextRow = document.getElementById("nextRow");
+
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === card.answer) b.classList.add("correct");
+        if (i === chosenIdx && chosenIdx !== card.answer) b.classList.add("wrong");
+      });
+
+      if (chosenIdx === card.answer) {
+        streak += 1;
+        score += 10 + Math.min(streak - 1, 5) * 2;
+        playChime(587.33, 0.24);
+        feedback.innerHTML = `<strong>Точно!</strong> ${card.note}`;
+      } else {
+        streak = 0;
+        playChime(329.63, 0.26);
+        feedback.innerHTML = `<strong>Рядом:</strong> ${card.note}`;
+      }
+
+      feedback.classList.add("show");
+      nextRow.style.display = "flex";
+      updateStats();
+    }
+
+    function showSummary() {
+      clearTimer();
+      playChime(659.25, 0.35);
+      cardBox.innerHTML = `
+        <div class="summary">
+          <div class="tag">Круг завершён</div>
+          <h2>Набрано очков: ${score}</h2>
+          <p>Отличная разминка для ума и внимания. Можно сыграть ещё раз в спокойном потоке или проверить скорость в блице.</p>
+          <button class="primary-btn" id="restartBtn" type="button">Сыграть ещё раз</button>
+        </div>
+      `;
+      document.getElementById("restartBtn").addEventListener("click", () => startGame(mode));
+    }
+
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? "♪ Звук: вкл" : "♪ Звук: выкл";
+      if (soundOn) playChime(528, 0.18);
+    });
+
+    modeFlowBtn.addEventListener("click", () => startGame("flow"));
+    modeBlitzBtn.addEventListener("click", () => startGame("blitz"));
+
+    cardBox.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+
+    cardBox.addEventListener("touchend", (e) => {
+      if (touchStartX === null) return;
+      const diff = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(diff) > 65 && answered && mode === "flow") {
+        index += 1;
+        renderCard();
+      }
+    }, { passive: true });
+
+    startGame("flow");
+  </script>
+</body>
+</html>
